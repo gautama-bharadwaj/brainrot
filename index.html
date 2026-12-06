@@ -64,6 +64,10 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <svg viewBox="0 0 200 140" aria-hidden="true"><rect width="200" height="140" fill="#1b1236"/><g id="blk"><path d="M100 96l40-20-40-20-40 20z" fill="#ff8fb4"/><path d="M60 76v14l40 20V96z" fill="#d93268"/><path d="M140 76v14l-40 20V96z" fill="#ff3d7f"/></g><use href="#blk" y="-14" style="filter:hue-rotate(40deg)"/><use href="#blk" y="-28" style="filter:hue-rotate(80deg)"/><use href="#blk" x="14" y="-50" style="filter:hue-rotate(120deg)"/></svg>
     <b>Stack Tower</b><small>Tap to drop the sliding block. Overhang gets sliced off. Hit perfect to grow.</small>
   </button>
+  <button class="card wide" data-g="hole">
+    <svg viewBox="0 0 400 140" aria-hidden="true"><rect width="400" height="140" fill="#a6e07c"/><rect y="56" width="400" height="30" fill="#cdc5ea"/><rect x="186" width="30" height="140" fill="#cdc5ea"/><path d="M0 71h400M201 0v140" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/><rect x="232" y="94" width="40" height="40" rx="3" fill="#9b5cff"/><rect x="232" y="114" width="40" height="20" fill="#0000002a"/><rect x="24" y="8" width="40" height="40" rx="3" fill="#e5484d"/><rect x="24" y="28" width="40" height="20" fill="#0000002a"/><g fill="#1f8a43"><circle cx="340" cy="28" r="18"/><circle cx="96" cy="112" r="16"/><circle cx="370" cy="112" r="14"/></g><g fill="#2ea957"><circle cx="335" cy="24" r="10"/><circle cx="92" cy="108" r="9"/></g><rect x="300" y="62" width="30" height="16" rx="4" fill="#2f6bff"/><rect x="40" y="62" width="30" height="16" rx="4" fill="#ff3d7f"/><rect x="246" y="20" width="16" height="30" rx="4" fill="#16a34a"/><circle cx="201" cy="71" r="36" fill="#1b1236" stroke="#ff3d7f" stroke-width="5"/><g transform="translate(194 66) rotate(-25) scale(.75)"><rect x="-13" y="-7" width="26" height="14" rx="4" fill="#ffc21a"/><rect x="-4" y="-6" width="10" height="12" rx="3" fill="#fff8"/></g><g fill="#ff7a1a"><circle cx="150" cy="40" r="5"/><circle cx="130" cy="98" r="5"/><circle cx="262" cy="70" r="5"/><circle cx="160" cy="118" r="5"/></g><g fill="#fff"><circle cx="150" cy="40" r="2.4"/><circle cx="130" cy="98" r="2.4"/><circle cx="262" cy="70" r="2.4"/><circle cx="160" cy="118" r="2.4"/></g></svg>
+    <b>Hole Eater <em>New</em></b><small>Drag the hole around town. Anything smaller falls in and you grow. Eat the goal before time runs out.</small>
+  </button>
 </main>
 <p class="foot">Sound on by default; toggle it in the top bar while playing.</p>
 
@@ -132,6 +136,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <script src="js/runner.js"></script>
 <script src="js/stack.js"></script>
 <script src="js/fish.js"></script>
+<script src="js/hole.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
