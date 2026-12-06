@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>brainrot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, playful, mobile-ad energy, but tidy.
+   IDEA: brainrot, an arcade cabinet of the "fake" games from Instagram ads, made real.
+   PICTURE: each card is a tiny scene of its game; the game itself fills the screen.
+   COLOUR and TYPE: sunshine yellow ground, ink violet, hot pink + electric blue accents; Lilita One + Nunito.
+   LAYOUT: title, 2-up card grid on phones, full-screen play view with a slim top bar. */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17122e);--ink:light-dark(#1b1236,#fff4d6);--card:light-dark(#fff7dc,#241c45);--stage:light-dark(#fff3c4,#1e1740);--pink:#ff3d7f;--blue:#2f6bff;--soft:light-dark(#1b123699,#fff4d699)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.playing{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:clamp(24px,5vw,56px) max(5vw,16px) 8px;max-width:1100px;margin:auto}
+.top h1{font:400 clamp(40px,9vw,64px)/1 "Lilita One",sans-serif;margin:0 0 10px;letter-spacing:.5px}
+.top h1 span{display:inline-block;transform:rotate(-3deg);background:var(--ink);color:var(--bg);padding:2px 12px 6px;border-radius:12px}
+.top p{margin:0;max-width:56ch;color:var(--soft);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;padding:20px max(5vw,16px) 40px;max-width:1100px;margin:auto}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:12px}}
+.card{display:flex;flex-direction:column;text-align:left;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:0;overflow:hidden;box-shadow:0 6px 0 var(--ink);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}.card:active{transform:translateY(3px);box-shadow:0 3px 0 var(--ink)}
+.card svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--ink)}
+.card b{font:400 22px/1.1 "Lilita One",sans-serif;padding:12px 14px 2px}
+.card.wide{grid-column:1/-1}.card em{font:800 12px Nunito,sans-serif;font-style:normal;background:var(--pink);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:4px;margin-left:6px}
+.card small{padding:0 14px 14px;font-size:14px;line-height:1.35;color:var(--soft)}
+.foot{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 32px}
+</style>
+<header class="top">
+  <h1>brain<span>rot</span></h1>
+  <p>The games from those Instagram ads, except you can actually play these. Touch or mouse, no installs, and progress is saved on this device.</p>
+</header>
+<main class="grid">
+  <button class="card wide" data-g="fish">
+    <svg viewBox="0 0 400 140" aria-hidden="true"><rect width="400" height="140" fill="#bfe8ec"/><rect y="70" width="400" height="70" fill="#8a5530"/><rect x="20" y="80" width="360" height="54" rx="16" fill="#ecc996"/><g transform="translate(70 52) scale(.62)"><path d="M8 68C40 8 170 6 250 48L312 10 298 65 312 120 250 82C170 124 40 122 8 68Z" fill="#3d6e8e"/><path d="M8 68C40 110 170 124 250 82" fill="#e4ecf1"/><circle cx="38" cy="58" r="9" fill="#fff"/><circle cx="40" cy="58" r="5" fill="#111"/><g stroke="#fff" stroke-width="4" stroke-dasharray="8 7"><path d="M82 20v96M172 14v104"/></g></g><rect x="214" y="58" width="12" height="66" fill="#efb59c"/><g fill="#ffc21a" stroke="#c98a00" stroke-width="3"><circle cx="330" cy="40" r="15"/><circle cx="352" cy="26" r="12"/><circle cx="308" cy="22" r="10"/></g></svg>
+    <b>Fish Shop <em>New</em></b><small>Scrape the scales, slice on the dotted lines, sell to customers. Spend the money on better knives and fancier fish.</small>
+  </button>
+  <button class="card" data-g="pin">
+    <svg viewBox="0 0 200 140" aria-hidden="true"><rect width="200" height="140" fill="#2f6bff"/><g stroke="#1b1236" stroke-width="5" stroke-linecap="round" fill="none"><path d="M70 14v56M130 14v56M30 92l42 22v20M170 92l-42 22v20"/></g><g fill="#ff3d7f"><circle cx="84" cy="56" r="7"/><circle cx="100" cy="56" r="7"/><circle cx="116" cy="56" r="7"/><circle cx="92" cy="43" r="7"/><circle cx="108" cy="43" r="7"/><circle cx="100" cy="30" r="7"/></g><path d="M60 76h95" stroke="#7a5200" stroke-width="10" stroke-linecap="round"/><path d="M60 76h95" stroke="#ffc21a" stroke-width="6" stroke-linecap="round"/><circle cx="165" cy="76" r="9" fill="none" stroke="#ffc21a" stroke-width="5"/><g fill="#c7cbd6"><circle cx="90" cy="128" r="6"/><circle cx="104" cy="128" r="6"/></g></svg>
+    <b>Pull the Pin</b><small>15 levels. Pull pins in the right order; gray balls only count if they touch color first.</small>
+  </button>
+  <button class="card" data-g="sort">
+    <svg viewBox="0 0 200 140" aria-hidden="true"><rect width="200" height="140" fill="#ff3d7f"/><g fill="#fff7dc" fill-opacity=".35" stroke="#1b1236" stroke-width="4"><path d="M38 22v86a14 14 0 0 0 28 0V22"/><path d="M86 22v86a14 14 0 0 0 28 0V22"/><path d="M134 22v86a14 14 0 0 0 28 0V22"/></g><g><circle cx="52" cy="108" r="10" fill="#2f6bff"/><circle cx="52" cy="86" r="10" fill="#ffc21a"/><circle cx="52" cy="64" r="10" fill="#2f6bff"/><circle cx="100" cy="108" r="10" fill="#ffc21a"/><circle cx="100" cy="86" r="10" fill="#16a34a"/><circle cx="148" cy="108" r="10" fill="#16a34a"/><circle cx="148" cy="12" r="10" fill="#ffc21a"/></g></svg>
+    <b>Ball Sort</b><small>Tap a tube, tap another. Stack every color into its own tube.</small>
+  </button>
+  <button class="card" data-g="run">
+    <svg viewBox="0 0 200 140" aria-hidden="true"><rect width="200" height="140" fill="#ffcf3d"/><rect width="200" height="34" fill="#8fdcff"/><path d="M80 34h40l60 106H20z" fill="#efeaff"/><path d="M58 70h40v-28H66z" fill="#2f6bff" fill-opacity=".7"/><path d="M102 70h40l-8-28h-32z" fill="#ff3d7f" fill-opacity=".7"/><text x="80" y="64" font-family="Lilita One,sans-serif" font-size="18" fill="#fff" text-anchor="middle">×2</text><text x="122" y="64" font-family="Lilita One,sans-serif" font-size="18" fill="#fff" text-anchor="middle">−10</text><g fill="#2f6bff"><circle cx="92" cy="112" r="6"/><circle cx="106" cy="114" r="6"/><circle cx="99" cy="102" r="6"/><circle cx="85" cy="122" r="6"/><circle cx="113" cy="124" r="6"/><circle cx="99" cy="126" r="6"/></g></svg>
+    <b>Crowd Runner</b><small>Pick the best gates, dodge saws, then tap like mad to take down the boss.</small>
+  </button>
+  <button class="card" data-g="stack">
+    <svg viewBox="0 0 200 140" aria-hidden="true"><rect width="200" height="140" fill="#1b1236"/><g id="blk"><path d="M100 96l40-20-40-20-40 20z" fill="#ff8fb4"/><path d="M60 76v14l40 20V96z" fill="#d93268"/><path d="M140 76v14l-40 20V96z" fill="#ff3d7f"/></g><use href="#blk" y="-14" style="filter:hue-rotate(40deg)"/><use href="#blk" y="-28" style="filter:hue-rotate(80deg)"/><use href="#blk" x="14" y="-50" style="filter:hue-rotate(120deg)"/></svg>
+    <b>Stack Tower</b><small>Tap to drop the sliding block. Overhang gets sliced off. Hit perfect to grow.</small>
+  </button>
+</main>
+<p class="foot">Sound on by default; toggle it in the top bar while playing.</p>
+
+<style>
+#play{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--stage)}
+#play[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--bg);border-bottom:3px solid var(--ink)}
+.bar h2{font:400 21px/1 "Lilita One",sans-serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar #hud{font-weight:800;font-size:14px;white-space:nowrap;color:var(--soft)}
+.ib{width:44px;height:44px;border-radius:12px;border:3px solid var(--ink);background:var(--card);display:grid;place-items:center;flex:none;padding:0}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ib.off .wave{display:none}
+#wrap{position:relative;flex:1}
+#stage{position:absolute;inset:0;color:var(--ink);background:var(--stage);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#stage canvas{display:block;touch-action:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;background:#1b123666;padding:20px}
+#msg[hidden]{display:none}
+.mcard{background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:22px 24px;text-align:center;max-width:320px;width:100%;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.mcard h3{font:400 34px/1.05 "Lilita One",sans-serif;margin:0 0 6px}
+.mcard p{margin:0 0 16px;color:var(--soft)}
+.mcard button{font:400 20px "Lilita One",sans-serif;background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 22px;min-height:48px;box-shadow:0 4px 0 var(--ink)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+/* ball sort */
+.bs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;height:100%;padding:12px}
+.tubes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px}
+.tube{width:calc(var(--b) + 12px);height:calc(var(--b) * 4 + 22px);margin-top:calc(var(--b) * 1.4);border:3px solid var(--ink);border-top:0;border-radius:0 0 999px 999px;display:flex;flex-direction:column-reverse;align-items:center;gap:2px;padding:4px 0 6px;background:light-dark(#ffffff80,#ffffff14);transition:box-shadow .2s,border-color .2s}
+.tube.sel{border-color:var(--blue)}
+.tube.full{border-color:var(--pink);box-shadow:0 0 0 4px #ff3d7f44}
+.tube.shake{animation:shake .3s}
+.tube i{flex:none;width:var(--b);height:var(--b);border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffffffaa 0 16%,transparent 17%),var(--c);box-shadow:inset 0 -4px 0 #0003,0 0 0 2px #0002;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.tube i.up{transform:translateY(calc((var(--lift) + 1.25) * (var(--b) + 2px) * -1))}
+.tube i.pop{animation:drop .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{from{transform:translateY(-30px) scale(.8)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bsbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bsbar button{min-height:44px;padding:8px 16px;border-radius:12px;border:3px solid var(--ink);background:var(--card);font-weight:800}
+.bsbar button:disabled{opacity:.4}
+.fbar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.fbar button{min-height:46px;padding:8px 22px;border-radius:14px;border:3px solid var(--ink);background:#ffc21a;color:#1b1236;font:400 19px "Lilita One",sans-serif;box-shadow:0 4px 0 var(--ink)}
+.fshop{position:absolute;inset:auto 0 0 0;max-height:82%;overflow-y:auto;touch-action:pan-y;background:var(--card);border-top:3px solid var(--ink);border-radius:22px 22px 0 0;padding:14px 16px 24px;box-shadow:0 -8px 30px #0004}
+.fshop[hidden]{display:none}
+.fhead{display:flex;align-items:center;gap:10px;position:sticky;top:-14px;background:var(--card);padding:6px 0}
+.fhead b{font:400 26px "Lilita One",sans-serif;flex:1}.fhead span{font-weight:800;font-size:18px}
+.fshop h4{margin:12px 0 4px;font:400 17px "Lilita One",sans-serif;color:var(--soft)}
+.frow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:2px dashed light-dark(#1b123622,#fff4d622)}
+.frow>div{flex:1}.frow b{display:block}.frow small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.fshop button{min-height:44px;min-width:76px;padding:6px 14px;border-radius:12px;border:3px solid var(--ink);background:var(--pink);color:#fff;font-weight:800;white-space:nowrap}
+.fshop button:disabled{background:transparent;color:var(--soft);border-color:var(--soft)}
+.fnote{color:var(--soft);font-size:13px;margin:12px 0 0}
+</style>
+<div id="play" hidden>
+  <div class="bar">
+    <button class="ib" id="back" aria-label="Back to games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="gname">Game</h2>
+    <span id="hud"></span>
+    <button class="ib" id="snd" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button class="ib" id="again" aria-label="Restart level"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+  </div>
+  <div id="wrap"><div id="stage"></div><canvas id="fx"></canvas><div id="msg" hidden></div></div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/pin.js"></script>
+<script src="js/sort.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/stack.js"></script>
+<script src="js/fish.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
