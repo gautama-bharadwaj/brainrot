@@ -12,13 +12,14 @@ Playable versions of the mini games from Instagram/mobile game ads. Static site 
   - `js/sort.js` (`#sort`) Ball Sort.
   - `js/runner.js` (`#run`) Crowd Runner: gates, saws, spikes, enemy crowds, tap-to-attack boss.
   - `js/stack.js` (`#stack`) Stack Tower.
+  - `js/hole.js` (`#hole`) Hole Eater: steer a growing hole around a generated town; levels from `spec(L)` (time, goal %), best scores per level.
 - `js/main.js`: menu wiring and hash deep links. Load order in `index.html` matters: core, games, main.
 
 ## Conventions
 
 - Plain JS, no frameworks or bundlers. Each game file is wrapped in a block `{ ... }` so one game's error can't break the others.
 - Canvas games use `AA.mkCanvas` + `AA.loop` (object with `upd(dt)` and `draw()`).
-- Progress keys in localStorage are prefixed `aa-` (`aa-pin`, `aa-run`, `aa-fish`, `aa-stack`, `aa-snd`).
+- Progress keys in localStorage are prefixed `aa-` (`aa-pin`, `aa-run`, `aa-fish`, `aa-stack`, `aa-hole`, `aa-snd`).
 - Mobile first: test at 390x780 with touch and mouse. Must work in light and dark color schemes.
 
 ## Testing
