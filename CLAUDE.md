@@ -10,7 +10,7 @@ Playable versions of the mini games from Instagram/mobile game ads. Static site 
   - `js/fish.js` (`#fish`) Fish Shop: scrape, slice, sell, upgrades.
   - `js/pin.js` (`#pin`) Pull the Pin: 15 levels in the `PL` array; helpers `C` (chamber), `PH` (pin), `BG` (ball group), `LID`.
   - `js/sort.js` (`#sort`) Ball Sort.
-  - `js/runner.js` (`#run`) Crowd Runner: gates, coins, saws, spikes, enemy crowds (clash resolves instantly), tap-to-attack boss. Stars compare crowd at boss with `calcPar`; coins and upgrades in `aa-run-x`.
+  - `js/runner.js` (`#run`) Crowd Runner: gates, coins, saws, spikes, enemy crowds (clash resolves instantly), boss: tap to hit, drag out of its red slam zone (tapping alone loses). Stars compare crowd at boss with `calcPar`; coins and upgrades in `aa-run-x`.
   - `js/stack.js` (`#stack`) Stack Tower.
   - `js/hole.js` (`#hole`) Hole Eater: steer a growing hole around a generated town; levels from `spec(L)` (time, goal %), best scores per level.
 - `js/main.js`: menu wiring and hash deep links. Load order in `index.html` matters: core, games, main.
@@ -19,7 +19,7 @@ Playable versions of the mini games from Instagram/mobile game ads. Static site 
 
 - Plain JS, no frameworks or bundlers. Each game file is wrapped in a block `{ ... }` so one game's error can't break the others.
 - Canvas games use `AA.mkCanvas` + `AA.loop` (object with `upd(dt)` and `draw()`).
-- Progress keys in localStorage are prefixed `aa-` (`aa-pin`, `aa-run`, `aa-fish`, `aa-stack`, `aa-hole`, `aa-snd`).
+- Progress keys in localStorage are prefixed `aa-` (`aa-pin`, `aa-run`, `aa-fish`, `aa-stack`, `aa-hole`, `aa-run-x`, `aa-snd`).
 - Mobile first: test at 390x780 with touch and mouse. Must work in light and dark color schemes.
 
 ## Testing
