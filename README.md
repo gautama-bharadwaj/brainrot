@@ -7,5 +7,6 @@ Playable versions of the mini games from Instagram/mobile game ads. Plain HTML, 
 - **Ball Sort** (`js/sort.js`): tap a tube, then another. Has undo and one bonus empty tube per level.
 - **Crowd Runner** (`js/runner.js`): steer through `+ × − ÷` gates, dodge saws and spikes, fight red crowds, then tap to beat the boss (mega boss every 5th level).
 - **Stack Tower** (`js/stack.js`): isometric stacker. 3+ perfect drops in a row grow the block back.
+- **Bridge Builder** (`js/bridge.js`): draw lines that turn into solid beams, tap Go, and a car drives across on real physics. 20 levels with spikes, boulders, weight buttons, a lift and two-car levels; less ink earns more stars. `node tests/bridge.js` (Playwright) replays every level's stored solution.
 
-Open `index.html` locally or serve the folder with GitHub Pages. Deep links: `#fish`, `#pin`, `#sort`, `#run`, `#stack`.
+Open `index.html` locally or serve the folder with GitHub Pages. Deep links: `#fish`, `#pin`, `#sort`, `#run`, `#stack`, `#hole`, `#bridge`.

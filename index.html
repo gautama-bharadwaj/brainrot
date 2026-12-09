@@ -66,7 +66,11 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   </button>
   <button class="card wide" data-g="hole">
     <svg viewBox="0 0 400 140" aria-hidden="true"><rect width="400" height="140" fill="#a6e07c"/><rect y="56" width="400" height="30" fill="#cdc5ea"/><rect x="186" width="30" height="140" fill="#cdc5ea"/><path d="M0 71h400M201 0v140" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/><rect x="232" y="94" width="40" height="40" rx="3" fill="#9b5cff"/><rect x="232" y="114" width="40" height="20" fill="#0000002a"/><rect x="24" y="8" width="40" height="40" rx="3" fill="#e5484d"/><rect x="24" y="28" width="40" height="20" fill="#0000002a"/><g fill="#1f8a43"><circle cx="340" cy="28" r="18"/><circle cx="96" cy="112" r="16"/><circle cx="370" cy="112" r="14"/></g><g fill="#2ea957"><circle cx="335" cy="24" r="10"/><circle cx="92" cy="108" r="9"/></g><rect x="300" y="62" width="30" height="16" rx="4" fill="#2f6bff"/><rect x="40" y="62" width="30" height="16" rx="4" fill="#ff3d7f"/><rect x="246" y="20" width="16" height="30" rx="4" fill="#16a34a"/><circle cx="201" cy="71" r="36" fill="#1b1236" stroke="#ff3d7f" stroke-width="5"/><g transform="translate(194 66) rotate(-25) scale(.75)"><rect x="-13" y="-7" width="26" height="14" rx="4" fill="#ffc21a"/><rect x="-4" y="-6" width="10" height="12" rx="3" fill="#fff8"/></g><g fill="#ff7a1a"><circle cx="150" cy="40" r="5"/><circle cx="130" cy="98" r="5"/><circle cx="262" cy="70" r="5"/><circle cx="160" cy="118" r="5"/></g><g fill="#fff"><circle cx="150" cy="40" r="2.4"/><circle cx="130" cy="98" r="2.4"/><circle cx="262" cy="70" r="2.4"/><circle cx="160" cy="118" r="2.4"/></g></svg>
-    <b>Hole Eater <em>New</em></b><small>Drag the hole around town. Anything smaller falls in and you grow. Eat the goal before time runs out.</small>
+    <b>Hole Eater</b><small>Drag the hole around town. Anything smaller falls in and you grow. Eat the goal before time runs out.</small>
+  </button>
+  <button class="card wide" data-g="bridge">
+    <svg viewBox="0 0 400 140" aria-hidden="true"><rect width="400" height="140" fill="#9fdcff"/><path d="M0 84h120v56H0zM280 84h120v56H280z" fill="#8a5530"/><path d="M0 84h120M280 84h120" stroke="#16a34a" stroke-width="7"/><g fill="#9aa3b5" stroke="#1b1236" stroke-width="1.5"><path d="M150 140l10-16 10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-16 10 16z"/></g><path d="M96 80C150 70 230 70 304 80" fill="none" stroke="#1b1236" stroke-width="10" stroke-linecap="round"/><path d="M96 80C150 70 230 70 304 80" fill="none" stroke="#ff3d7f" stroke-width="6" stroke-linecap="round"/><g transform="translate(180 50)"><path d="M-24 18v-11l12-1 6-13h18l6 13 7 2v10z" fill="#2f6bff" stroke="#1b1236" stroke-width="2.5" stroke-linejoin="round"/><path d="M-3 -4h13l4 9h-21z" fill="#dff3ff"/><g fill="#1b1236"><circle cx="-16" cy="20" r="8"/><circle cx="16" cy="20" r="8"/></g><g fill="#c7cbd6"><circle cx="-16" cy="20" r="4"/><circle cx="16" cy="20" r="4"/></g></g><path d="M350 84V30" stroke="#1b1236" stroke-width="3"/><path d="M350 30q14 2 28 8l-28 10z" fill="#16a34a" stroke="#1b1236" stroke-width="2.5"/><g fill="#fff8"><circle cx="60" cy="32" r="14"/><circle cx="80" cy="28" r="18"/><circle cx="100" cy="34" r="12"/></g></svg>
+    <b>Bridge Builder <em>New</em></b><small>Draw a line, it turns solid, and the car drives over it. 20 levels of gaps, spikes, boulders and moving platforms. Less ink, more stars.</small>
   </button>
 </main>
 <p class="foot">Sound on by default; toggle it in the top bar while playing.</p>
@@ -108,6 +112,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .bsbar button:disabled{opacity:.4}
 .fbar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .fbar button{min-height:46px;padding:8px 22px;border-radius:14px;border:3px solid var(--ink);background:#ffc21a;color:#1b1236;font:400 19px "Lilita One",sans-serif;box-shadow:0 4px 0 var(--ink)}
+.bbar{gap:8px}.bbar button{padding:8px 14px}.bbar button[data-b=prev],.bbar button[data-b=next]{background:var(--card);color:var(--ink);min-width:46px;padding:8px 0;font-size:24px;line-height:1}
+.bbar button[data-b=undo]{background:var(--card);color:var(--ink)}.bbar .go{background:#16a34a;color:#fff;min-width:110px}
+.bbar button:disabled{opacity:.35;box-shadow:0 2px 0 var(--ink)}
 .fshop{position:absolute;inset:auto 0 0 0;max-height:82%;overflow-y:auto;touch-action:pan-y;background:var(--card);border-top:3px solid var(--ink);border-radius:22px 22px 0 0;padding:14px 16px 24px;box-shadow:0 -8px 30px #0004}
 .fshop[hidden]{display:none}
 .fhead{display:flex;align-items:center;gap:10px;position:sticky;top:-14px;background:var(--card);padding:6px 0}
@@ -137,6 +144,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <script src="js/stack.js"></script>
 <script src="js/fish.js"></script>
 <script src="js/hole.js"></script>
+<script src="js/bridge.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
