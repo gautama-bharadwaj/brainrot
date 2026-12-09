@@ -26,9 +26,11 @@ AA.games.hole = {
  start(st) {
   const d = load('aa-hole', null); this.lvl = (d && d.lvl) || 1; this.best = (d && d.best) || {};
   this.k = mkCanvas(st); const c = this.k.c;
-  c.onpointerdown = e => { try { c.setPointerCapture(e.pointerId); } catch (_) {} this.drag = true; this.px = e.clientX; this.py = e.clientY; this.go(); };
-  c.onpointermove = e => { if (!this.drag) return; const s = this.sc || 1; this.nudge((e.clientX - this.px) / s * 1.3, (e.clientY - this.py) / s * 1.3); this.px = e.clientX; this.py = e.clientY; };
-  c.onpointerup = c.onpointercancel = () => this.drag = false;
+  /* Drag maps the finger to a fixed spot on screen: the hole heads for the town point under the finger plus the gap it had
+     when the finger went down, so it never drifts away from the finger. Holding near the edge keeps the camera scrolling. */
+  c.onpointerdown = e => { if (this.pid != null) return; try { c.setPointerCapture(e.pointerId); } catch (_) {} this.pid = e.pointerId; this.go(); this.grab(e); };
+  c.onpointermove = e => { if (e.pointerId !== this.pid) return; const p = this.pt(e); this.fx = p[0]; this.fy = p[1]; };
+  c.onpointerup = c.onpointercancel = e => { if (e.pointerId === this.pid) this.pid = null; };
   this.keys = {};
   this.kd = e => { const k = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', a: 'l', d: 'r', w: 'u', s: 'd' }[e.key]; if (k && AA.msg.hidden) { e.preventDefault(); this.keys[k] = e.type === 'keydown'; if (e.type === 'keydown') this.go(); } };
   addEventListener('keydown', this.kd); addEventListener('keyup', this.kd);
@@ -38,7 +40,18 @@ AA.games.hole = {
  },
  stop() { cancelAnimationFrame(this.raf); this.k.ro.disconnect(); removeEventListener('keydown', this.kd); removeEventListener('keyup', this.kd); this.mq.removeEventListener('change', this.theme); clearTimeout(this.to); },
  go() { if (this.state === 'ready') { this.state = 'play'; tone(520, .08, 'triangle'); } },
- nudge(dx, dy) { if (this.state !== 'play') return; const lead = 40 + this.r * 2.5; let tx = this.tx + dx - this.x, ty = this.ty + dy - this.y; const l = Math.hypot(tx, ty); if (l > lead) { tx *= lead / l; ty *= lead / l; } this.tx = this.x + tx; this.ty = this.y + ty; this.clampT(); },
+ pt(e) { const b = this.k.c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; },
+ scr() { const c = this.k.c, sc = this.sc || 1; return [c.W / 2 + (this.x - this.vx) * sc, c.H / 2 + (this.y - this.vy) * sc]; },
+ grab(e) {
+  const [x, y] = this.pt(e), [hx, hy] = this.scr(); this.fx = x; this.fy = y;
+  /* touching on or near the hole grabs it right under the finger; otherwise keep the gap (drag anywhere) */
+  const ox = hx - x, oy = hy - y, near = Math.hypot(ox, oy) < this.r * (this.sc || 1) + 36;
+  this.ox = near ? 0 : ox; this.oy = near ? 0 : oy;
+ },
+ follow() {
+  if (this.pid == null || this.state !== 'play') return; const c = this.k.c, sc = this.sc || 1;
+  this.tx = this.vx + (this.fx + this.ox - c.W / 2) / sc; this.ty = this.vy + (this.fy + this.oy - c.H / 2) / sc; this.clampT();
+ },
  clampT() { this.tx = Math.max(0, Math.min(this.WW, this.tx)); this.ty = Math.max(0, Math.min(this.WH, this.ty)); },
 
  gen() {
@@ -72,7 +85,7 @@ AA.games.hole = {
   clearTimeout(this.to); if (this.genL !== this.lvl) { this.gen(); this.genL = this.lvl; }
   this.objs = this.init.map(q => ({ ...q })); this.fall = []; this.pops = []; this.rings = [];
   this.x = this.tx = this.sx; this.y = this.ty = this.sy; this.r = R0; this.rv = R0; this.eaten = 0; this.score = 0; this.combo = 0; this.comboT = 0;
-  this.left = this.S.time; this.t = 0; this.state = 'ready'; this.goalHit = false; this.cx = this.x; this.cy = this.y; this.sc = 0; this.pulse = 0; this.said = new Set();
+  this.left = this.S.time; this.t = 0; this.state = 'ready'; this.goalHit = false; this.cx = this.vx = this.x; this.cy = this.vy = this.y; this.sc = 0; this.pid = null; this.pulse = 0; this.said = new Set();
   for (const [s, w] of SAY) if (s <= R0) this.said.add(w);
   hideMsg(); setHud(`Level ${this.lvl}`);
  },
@@ -91,8 +104,10 @@ AA.games.hole = {
   if (this.state !== 'play') return;
   this.left -= dt; this.comboT -= dt; if (this.comboT <= 0) this.combo = 0;
   const v = 90 + this.r * 4, K = this.keys;
+  this.follow();
   if (K.l || K.r || K.u || K.d) { this.tx = this.x + ((K.r ? 1 : 0) - (K.l ? 1 : 0)) * v * .25; this.ty = this.y + ((K.d ? 1 : 0) - (K.u ? 1 : 0)) * v * .25; this.clampT(); }
-  const dx = this.tx - this.x, dy = this.ty - this.y, d = Math.hypot(dx, dy), st = Math.min(d, v * dt);
+  /* cruise at v; when the finger gets well ahead, catch up at up to 1.4x that so the hole stays with it */
+  const dx = this.tx - this.x, dy = this.ty - this.y, d = Math.hypot(dx, dy), st = Math.min(d, (this.pid == null ? v : Math.min(v * 1.4, Math.max(v, d * 5))) * dt);
   if (d > .01) { this.x += dx / d * st; this.y += dy / d * st; }
   const r = this.r;
   for (let i = this.objs.length - 1; i >= 0; i--) {
@@ -116,7 +131,7 @@ AA.games.hole = {
  },
  stars() { const p = this.prog(), g = this.S.goal; return p >= 95 ? 3 : p >= (g + 95) / 2 ? 2 : p >= g ? 1 : 0; },
  end() {
-  if (this.state !== 'play') return; this.state = 'over'; this.drag = false;
+  if (this.state !== 'play') return; this.state = 'over'; this.pid = null;
   const p = Math.floor(this.prog()), win = this.prog() >= this.S.goal;
   if (win) {
    const bonus = Math.round(this.left) * 250; this.score += bonus; const st = this.stars(), L = this.lvl, pb = this.score > (this.best[L] || 0);
@@ -134,8 +149,11 @@ AA.games.hole = {
   const g = this.k.x, c = this.k.c, W = c.W, H = c.H; if (!W) return;
   const dk = this.dark, P = dk ? { out: '#120e24', grass: '#24503a', grass2: '#2b5c43', walk: '#3b335f', road: '#2a2348', line: '#ffd23f88', edge: '#4a4176' } : { out: '#7cc46a', grass: '#a6e07c', grass2: '#b5e78d', walk: '#fff3c4', road: '#cdc5ea', line: '#ffffffcc', edge: '#b3a9d9' };
   const tsc = Math.min(W, H) / Math.max(200, this.r * 12); this.sc = this.sc ? this.sc + (tsc - this.sc) * .06 : tsc; const sc = this.sc;
-  this.cx += (this.x - this.cx) * .15; this.cy += (this.y - this.cy) * .15;
-  const vw = W / sc, vh = H / sc, cx = this.WW < vw ? this.WW / 2 : Math.max(vw / 2, Math.min(this.WW - vw / 2, this.cx)), cy = this.WH < vh ? this.WH / 2 : Math.max(vh / 2, Math.min(this.WH - vh / 2, this.cy));
+  /* camera: the hole moves freely until it is close to the screen edge, then the view scrolls with it */
+  const vw = W / sc, vh = H / sc, m = Math.max(70, this.r * sc + 30), bx = Math.max(0, vw / 2 - m / sc), by = Math.max(0, vh / 2 - (m + 10) / sc);
+  if (this.pid == null) { this.cx += (this.x - this.cx) * .04; this.cy += (this.y - this.cy) * .04; }
+  this.cx = Math.max(this.x - bx, Math.min(this.x + bx, this.cx)); this.cy = Math.max(this.y - by, Math.min(this.y + by, this.cy));
+  const cx = this.WW < vw ? this.WW / 2 : Math.max(vw / 2, Math.min(this.WW - vw / 2, this.cx)), cy = this.WH < vh ? this.WH / 2 : Math.max(vh / 2, Math.min(this.WH - vh / 2, this.cy)); this.vx = cx; this.vy = cy;
   g.fillStyle = P.out; g.fillRect(0, 0, W, H);
   g.save(); g.translate(W / 2, H / 2); g.scale(sc, sc); g.translate(-cx, -cy);
   g.fillStyle = P.road; g.fillRect(0, 0, this.WW, this.WH);
