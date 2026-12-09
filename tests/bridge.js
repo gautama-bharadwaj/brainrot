@@ -1,6 +1,6 @@
 /* Bridge Builder level check. Run from the repo root: node tests/bridge.js
    Needs Playwright with Chromium. For every level it replays the stored solution (must win with 3 stars,
-   both after the lines settle and when Go is tapped at once), taps Go with no lines (must fail), and replays
+   both after the lines settle and when Go is tapped at once, unless the level is marked wait), taps Go with no lines and with the level's known wrong answers (must fail), and replays
    slightly shifted solutions (most must still win). Then it draws level 1 with the mouse in light and dark mode. */
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
@@ -11,15 +11,15 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   await p.goto(url + '#bridge'); await p.waitForTimeout(300);
   const rows = await p.evaluate(() => {
     const G = AA.games.bridge; cancelAnimationFrame(G.raf); AA.sound = false; const R = AA.rng(7), out = [];
-    const play = (L, strokes, settle) => { G.lvl = L; G.restart(); for (const s of strokes) G.addStroke(s); G.sim(settle); G.go(); G.sim(32); clearTimeout(G.to); AA.hideMsg(); return G.state === 'win' ? 'win' : G.why; };
+    const play = (L, strokes, settle) => { G.lvl = L; G.restart(); for (const s of strokes) { G.addStroke(s); G.sim(.5); } G.sim(settle); G.go(); G.sim(32); clearTimeout(G.to); AA.hideMsg(); return G.state === 'win' ? 'win' : G.why; };
     for (let L = 1; L <= G.LV.length; L++) {
       const lv = G.LV[L - 1], a = play(L, lv.sol, .6), stars = G.starCount(), a0 = play(L, lv.sol, 0), none = play(L, [], .6);
-      let jit = 0; for (let k = 0; k < 6; k++) { const dx = (R() - .5) * 8, dy = (R() - .5) * 4; if (play(L, lv.sol.map(s => s.map((v, i) => v + (i % 2 ? dy : dx))), R()) === 'win') jit++; }
-      out.push({ L, name: lv.name, ok: a === 'win' && a0 === 'win' && stars === 3 && none !== 'win' && jit >= 3, a, a0, stars, none, jit });
+      const wrong = (lv.bad || []).map(st => play(L, st, .6)); let jit = 0; for (let k = 0; k < 6; k++) { const dx = (R() - .5) * 8, dy = (R() - .5) * 4; if (play(L, lv.sol.map(s => s.map((v, i) => v + (i % 2 ? dy : dx))), R()) === 'win') jit++; }
+      out.push({ L, name: lv.name, wait: !!lv.wait, ok: a === 'win' && (a0 === 'win' || lv.wait) && stars === 3 && none !== 'win' && wrong.every(w => w !== 'win') && jit >= 3, wrong, a, a0, stars, none, jit });
     }
     return out;
   });
-  for (const r of rows) { console.log(`${r.ok ? 'ok ' : 'BAD'} ${r.L} ${r.name}: solution ${r.a} (${r.stars}★), instant go ${r.a0}, no lines: ${r.none}, shifted ${r.jit}/6`); if (!r.ok) bad++; }
+  for (const r of rows) { console.log(`${r.ok ? 'ok ' : 'BAD'} ${r.L} ${r.name}: solution ${r.a} (${r.stars}★), instant go ${r.a0}${r.wait ? ' (needs lines to fall first)' : ''}, no lines: ${r.none}${r.wrong.length ? ', wrong answers: ' + r.wrong.join(' / ') : ''}, shifted ${r.jit}/6`); if (!r.ok) bad++; }
   for (const scheme of ['light', 'dark']) {
     const q = await b.newPage({ viewport: { width: 390, height: 780 }, colorScheme: scheme }); q.on('pageerror', e => errs.push(e.message));
     await q.goto(url + '#bridge'); await q.evaluate(() => localStorage.removeItem('aa-bridge')); await q.reload(); await q.waitForTimeout(400);

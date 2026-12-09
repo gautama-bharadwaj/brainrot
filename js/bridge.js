@@ -6,6 +6,7 @@ const { tone, chord, buzz, showMsg, hideMsg, setHud, mkCanvas, loop, fx, fxc, CO
 const DT = 1 / 120, IT = 6, G = 900, LR = 3.5, SP = 6, WR = 10, SPD = 95, MU = 1.2, VMAX = 9, WMAX = 2.2, WW = 400, WH = 640, BOT = 780;
 const box = (x, y, w, h) => [x, y, x + w, y, x + w, y + h, x, y + h];
 const cliff = (x0, x1, y) => box(x0, y, x1 - x0, BOT - y);
+const spikesDown = (x0, x1, y, h = 14) => { const p = [x0, y]; for (let x = x0, n = Math.max(1, Math.round((x1 - x0) / 14)), w = (x1 - x0) / n, i = 0; i < n; i++, x += w) p.push(x + w / 2, y + h, x + w, y); p.push(x1, y - 6, x0, y - 6); return p; };
 const spikes = (x0, x1, y, h = 14) => { const p = [x0, y]; for (let x = x0, n = Math.max(1, Math.round((x1 - x0) / 14)), w = (x1 - x0) / n, i = 0; i < n; i++, x += w) p.push(x + w / 2, y - h, x + w, y); p.push(x1, y + 6, x0, y + 6); return p; };
 /* Car shape facing right, origin between the wheel centres: [x, y, radius, isWheel]. */
 const CAR = [[-16, 0, WR, 1], [16, 0, WR, 1], [-20, -14, 5], [20, -12, 5], [-6, -24, 5], [8, -24, 5], [0, -6, 6]];
@@ -13,68 +14,68 @@ const CAR = [[-16, 0, WR, 1], [16, 0, WR, 1], [-20, -14, 5], [20, -12, 5], [-6, 
 /* Levels. Each ships with a solution (sol: strokes of x,y points) that the tests replay to prove it can be won.
    ground/spikes: polygons. cars: {x, y: ground under the car, dir}. flags: {x, y} the car must reach (one per car).
    rocks: boulders that roll once you tap Go. plats: moving platforms {p, ax, ay, per}. btns: weight buttons {x, y, w, gate}.
-   nod: rectangles where you can't draw. */
+   nod: rectangles where you can't draw. wait: the lines must fall into place before Go. bad: wrong answers the tests expect to fail. */
 const LV = [
  { name: 'First bridge', tip: 'Draw a line across the gap, then tap Go',
    ground: [cliff(0, 140, 400), cliff(260, 400, 400)], cars: [{ x: 50, y: 400 }], flags: [{ x: 340, y: 400 }],
-   sol: [[120, 393, 280, 393]] },
- { name: 'Wide gap',
-   ground: [cliff(0, 110, 400), cliff(300, 400, 400)], cars: [{ x: 40, y: 400 }], flags: [{ x: 360, y: 400 }],
-   sol: [[90, 393, 320, 393]] },
+   sol: [[125, 393, 275, 393]] },
  { name: 'Downhill',
    ground: [cliff(0, 140, 360), cliff(270, 400, 460)], cars: [{ x: 50, y: 360 }], flags: [{ x: 350, y: 460 }],
-   sol: [[138, 352, 300, 452]] },
+   sol: [[138, 352, 290, 452]] },
  { name: 'Uphill',
    ground: [cliff(0, 150, 450), cliff(280, 400, 380)], cars: [{ x: 50, y: 450 }], flags: [{ x: 350, y: 380 }],
-   sol: [[120, 444, 300, 366]] },
- { name: 'Spike strip', tip: 'Spikes pop tyres. Lines are fine on them',
-   ground: [cliff(0, 400, 420)], spikes: [spikes(150, 250, 420)], cars: [{ x: 50, y: 420 }], flags: [{ x: 350, y: 420 }],
-   sol: [[120, 416, 150, 398, 250, 398, 280, 416]] },
- { name: 'Stepping stone',
-   ground: [cliff(0, 100, 400), cliff(180, 220, 400), cliff(300, 400, 400)], cars: [{ x: 40, y: 400 }], flags: [{ x: 360, y: 400 }],
-   sol: [[85, 393, 315, 393]] },
+   sol: [[125, 444, 300, 366]] },
+ { name: 'Drop it in', wait: 1, tip: 'No drawing near the gap. Draw higher and let it fall',
+   ground: [cliff(0, 130, 420), cliff(270, 400, 420)], nod: [[100, 300, 200, 125]], cars: [{ x: 45, y: 420 }], flags: [{ x: 360, y: 420 }],
+   sol: [[115, 280, 285, 280]], bad: [[[115, 413, 285, 413]], [[150, 280, 250, 280]]] },
+ { name: 'Low clearance', tip: 'Spikes below and above. Keep it low',
+   ground: [cliff(0, 400, 420), box(110, 290, 180, 48)], spikes: [spikes(140, 260, 420), spikesDown(112, 288, 338)], cars: [{ x: 45, y: 420 }], flags: [{ x: 360, y: 420 }],
+   sol: [[110, 416, 140, 400, 260, 400, 290, 416]], bad: [[[110, 416, 140, 380, 260, 380, 290, 416]]] },
+ { name: 'Two strokes', tip: 'Not enough ink for one long line',
+   ground: [cliff(0, 100, 420), cliff(170, 270, 420), cliff(340, 400, 420)], cars: [{ x: 40, y: 420 }], flags: [{ x: 375, y: 420 }], ink: 220,
+   sol: [[88, 413, 182, 413], [258, 413, 352, 413]], bad: [[[88, 413, 352, 413]]] },
  { name: 'Climb out',
    ground: [cliff(0, 400, 470), cliff(260, 400, 400), cliff(0, 20, 300)], cars: [{ x: 45, y: 470 }], flags: [{ x: 350, y: 400 }],
-   sol: [[100, 466, 300, 375]] },
+   sol: [[100, 466, 285, 382]] },
  { name: 'Drop zone',
    ground: [cliff(0, 120, 340), cliff(250, 400, 470)], spikes: [spikes(250, 320, 470)], cars: [{ x: 45, y: 340 }], flags: [{ x: 370, y: 470 }],
    sol: [[118, 330, 330, 456]] },
  { name: 'Boulder', tip: 'The boulder drops when you tap Go. Cover the hole',
    ground: [cliff(0, 400, 470), box(0, 300, 170, 24), box(230, 300, 170, 24)], rocks: [{ x: 200, y: 240, r: 16 }], cars: [{ x: 50, y: 470 }], flags: [{ x: 360, y: 470 }],
-   sol: [[155, 293, 245, 293]] },
- { name: 'Push the button', tip: 'Drop ink on the button to open the gate',
-   ground: [cliff(0, 400, 440), box(90, 330, 110, 20)], btns: [{ x: 120, y: 330, w: 50, gate: box(250, 330, 22, 110) }], cars: [{ x: 40, y: 440 }], flags: [{ x: 350, y: 440 }],
-   sol: [[125, 310, 165, 310]] },
+   sol: [[160, 293, 240, 293]] },
+ { name: 'Down the well', wait: 1, tip: 'The button is at the bottom of the well. Order matters',
+   ground: [cliff(0, 150, 440), cliff(210, 400, 440), cliff(150, 210, 560)], nod: [[140, 340, 80, 220]], btns: [{ x: 155, y: 560, w: 50, gate: box(300, 330, 22, 110) }], cars: [{ x: 40, y: 440 }], flags: [{ x: 365, y: 440 }],
+   sol: [[166, 320, 194, 320], [132, 320, 228, 320]], bad: [[[132, 320, 228, 320], [166, 300, 194, 300]]] },
  { name: 'Reverse', tip: 'This car drives left',
    ground: [cliff(0, 130, 450), cliff(260, 400, 380)], cars: [{ x: 350, y: 380, dir: -1 }], flags: [{ x: 50, y: 450 }],
-   sol: [[265, 372, 100, 436]] },
+   sol: [[265, 372, 110, 433]] },
  { name: 'Double decker', tip: 'Two cars. Both must make it',
    ground: [box(0, 300, 140, 40), box(260, 300, 140, 40), cliff(0, 130, 520), cliff(270, 400, 520)], cars: [{ x: 45, y: 300 }, { x: 45, y: 520 }], flags: [{ x: 360, y: 300 }, { x: 360, y: 520 }],
-   sol: [[120, 293, 280, 293], [110, 513, 290, 513]] },
+   sol: [[125, 293, 275, 293], [115, 513, 285, 513]] },
  { name: 'Lift bridge', tip: 'The far side moves up and down',
    ground: [cliff(0, 140, 420)], plats: [{ p: box(250, 420, 150, 400), ay: 40, per: 5 }], cars: [{ x: 45, y: 420 }], flags: [{ x: 360, y: 420, p: 0 }],
    sol: [[120, 413, 280, 413]] },
  { name: 'No shortcuts', tip: 'You cannot draw in the striped zone',
    ground: [cliff(0, 120, 420), cliff(280, 400, 420)], nod: [[160, 395, 80, 50]], cars: [{ x: 45, y: 420 }], flags: [{ x: 360, y: 420 }],
-   sol: [[105, 413, 156, 388, 244, 388, 295, 413]] },
- { name: 'Staircase',
-   ground: [cliff(0, 110, 330), cliff(110, 170, 380), cliff(300, 400, 460)], spikes: [spikes(300, 330, 460)], cars: [{ x: 40, y: 330 }], flags: [{ x: 375, y: 460 }],
-   sol: [[105, 326, 360, 452]] },
+   sol: [[105, 413, 156, 388, 244, 388, 295, 413]], bad: [[[105, 413, 295, 413]]] },
+ { name: 'Long drop', tip: 'Spikes all the way down',
+   ground: [cliff(0, 120, 300), cliff(120, 400, 480)], spikes: [spikes(130, 330, 480)], cars: [{ x: 45, y: 300 }], flags: [{ x: 370, y: 480 }],
+   sol: [[112, 296, 350, 474]] },
  { name: 'Rockslide',
    ground: [cliff(0, 150, 470), cliff(250, 400, 470), box(0, 300, 175, 20), box(0, 280, 10, 20), [215, 320, 400, 250, 400, 270, 215, 340]], rocks: [{ x: 385, y: 226, r: 14 }], cars: [{ x: 45, y: 470 }], flags: [{ x: 360, y: 470 }],
-   sol: [[158, 292, 240, 292], [130, 463, 270, 463]] },
+   sol: [[160, 292, 235, 292], [130, 463, 270, 463]] },
  { name: 'Gatekeeper',
    ground: [cliff(0, 120, 400), cliff(240, 400, 400), cliff(120, 240, 520)], btns: [{ x: 155, y: 520, w: 50, gate: box(310, 290, 22, 110) }], cars: [{ x: 40, y: 400 }], flags: [{ x: 375, y: 400 }],
-   sol: [[160, 500, 200, 500], [100, 393, 260, 393]] },
+   sol: [[165, 500, 195, 500], [105, 393, 255, 393]] },
  { name: 'Over the wall',
    ground: [cliff(0, 400, 450), box(180, 380, 40, 70)], cars: [{ x: 45, y: 450 }], flags: [{ x: 360, y: 450 }],
-   sol: [[70, 444, 200, 350, 330, 444]] },
+   sol: [[75, 444, 200, 350, 325, 444]] },
  { name: 'Backwards and down',
    ground: [cliff(0, 150, 470), cliff(270, 400, 360)], spikes: [spikes(60, 150, 470)], cars: [{ x: 355, y: 360, dir: -1 }], flags: [{ x: 30, y: 470 }],
-   sol: [[275, 352, 40, 458]] },
+   sol: [[275, 352, 45, 458]] },
  { name: 'Crossroads', tip: 'Last one. Two cars, two ways',
    ground: [box(0, 300, 130, 40), box(270, 300, 130, 40), cliff(0, 110, 500), cliff(290, 400, 500)], spikes: [spikes(50, 100, 500, 10)], cars: [{ x: 45, y: 300 }, { x: 360, y: 500, dir: -1 }], flags: [{ x: 375, y: 300 }, { x: 25, y: 500 }],
-   sol: [[110, 293, 290, 293], [320, 496, 20, 476]] }
+   sol: [[115, 293, 285, 293], [320, 496, 30, 478]] }
 ];
 
 /* ---------- geometry ---------- */
@@ -137,7 +138,7 @@ AA.games.bridge = {
   for (const b of this.bodies) this.pin(b, true);
   this.cur = null; this.t = 0; this.kt = 0; this.run = 0; this.state = 'draw'; this.still = 0; this.flip = 0; this.ft = 0; this.why = '';
   this.used = 0; for (const s of this.strokes) { this.used += (s.length - 1) * SP; this.line(s); }
-  const sol = this.solInk(); this.ink = L.ink || Math.round(sol * 1.8 / 10) * 10; this.t3 = Math.round(sol * 1.15 + 10); this.t2 = Math.min(this.ink - 10, Math.round(sol * 1.45 + 20));
+  const sol = this.solInk(); this.ink = L.ink || Math.round(sol * 1.3 / 5) * 5; this.t3 = Math.round(sol * 1.06 + 6); this.t2 = Math.min(this.ink - 5, Math.round(sol * 1.18 + 10));
   setHud(`Level ${this.lvl}`); this.ui();
  },
  solInk() { let s = 0; for (const st of this.L.sol) { const p = this.resample(st); s += (p.length - 1) * SP; } return s; },
@@ -435,7 +436,8 @@ AA.games.bridge = {
   g.fillStyle = left < ink * .15 ? '#ff7a1a' : '#ff3d7f'; g.beginPath(); g.roundRect(bx, by, Math.max(16, bw * left / ink), 16, 8); g.fill();
   g.font = '13px "Lilita One",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const u = ink - left;
-  for (const [t, k] of [[this.t3, 3], [this.t2, 2]]) { const x = bx + bw * (1 - t / ink), on = u <= t; g.fillStyle = '#1b1236'; g.fillRect(x - 1, by, 2, 16); g.fillStyle = '#1b1236dd'; g.beginPath(); g.roundRect(x - 7 * k - 3, by + 18, 14 * k + 6, 16, 8); g.fill(); g.fillStyle = on ? '#ffd23f' : '#7a7196'; g.font = '12px "Lilita One",sans-serif'; g.fillText('★'.repeat(k), x, by + 26.5); }
+  for (const [t, k] of [[this.t3, 3], [this.t2, 2]]) { const x = bx + bw * (1 - t / ink), on = u <= t; g.fillStyle = '#1b1236'; g.fillRect(x - 1, by, 2, 16); const w = 13 * k + 8, lx = k === 3 ? x - 4 : x - w + 4; g.fillStyle = '#1b1236dd'; g.beginPath(); g.roundRect(lx, by + 18, w, 16, 8); g.fill(); g.fillStyle = on ? '#ffd23f' : '#7a7196'; g.font = '12px "Lilita One",sans-serif'; g.fillText('★'.repeat(k), lx + w / 2, by + 26.5); }
+  g.textAlign = 'center';
   g.fillStyle = '#fff'; g.font = '800 11px Nunito,sans-serif'; g.fillText('INK', bx + 20, by + 8.5);
   const st = this.stars[this.lvl]; g.textAlign = 'left'; g.font = '800 13px Nunito,sans-serif'; g.fillStyle = this.dark ? '#fff4d6cc' : '#1b1236cc'; g.fillText(`${this.lvl}. ${this.L.name}`, 12, by + 50); if (st) { g.fillStyle = '#ffc21a'; g.fillText('★'.repeat(st), 16 + g.measureText(`${this.lvl}. ${this.L.name}`).width, by + 50); }
   if (this.state === 'draw' && !this.strokes.length && !this.cur) {
